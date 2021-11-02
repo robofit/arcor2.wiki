@@ -1,0 +1,1 @@
+This page describes the ARCOR2 system architecture.
