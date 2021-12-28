@@ -6,12 +6,13 @@ Object Type (OT) acts as a plugin into the system, that can be dynamically loade
 * Each OT has to be derived from `Generic`, or something else that is derived from it.
 * OT class name must be in PascalCase.
 * OTs are treated as abstract if they have any abstract method or are marked as abstract with the `_ABSTRACT` class property (`true` by default).
+* Use `upload_def` function to upload class definition to the Project service. It does some basic checks.
 
 ## Code Sharing
 
 It is always good to avoid code duplication! If there is a set of OTs that needs to share some code, there are basically two ways...
 
-### Abstract common ancestor
+### Common (abstract) ancestor
 
 Put the shared code into the common ancestor so it will be available in all classes derived from it. If the ancestor is abstract, it won't appear in the user interfaces. An example:
 
@@ -36,3 +37,27 @@ class ActualObjectType(MySharedCode):  # actual_object_type.py, will appear in A
 ```
 
 ...like this, the ARServer will recognize two actions for `ActualObjectType`: `shared_action` (inherited from `MySharedCode`) and `fancy_action`.
+
+### Mixin
+
+Using mixins is a common Python pattern - those are simple, single-responsibility classes and are 'included' through multiple inheritance. If there is a need to share a code between OTs derived from different bases, using mixins is the proper way to go! The example which would not be possible using the previous approach:
+
+```python
+
+class DbConnectionMixin:  # db_connection_mixin.py, based on object
+
+    def report(what: str) -> None:
+        pass
+
+class MyRobot(DbConnectionMixin, Robot):  # my_robot.py, mixins first, something based on Generic last
+   
+    def move() -> None:
+        self.report("moving")
+        ...
+
+class MyCamera(DbConnectionMixin, Camera):  # my_camera.py
+
+    def capture() -> None:
+        self.report("capturing")
+        ...
+```
