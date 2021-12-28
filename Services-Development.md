@@ -4,6 +4,8 @@ TBD: _data dir, debugging, arguments, etc.
 
 ## Websocket-based
 
+### Protocol
+
 
 
 ## Flask (REST) ones
