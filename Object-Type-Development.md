@@ -8,6 +8,28 @@ Object Type (OT) acts as a plugin into the system, that can be dynamically loade
 * OTs are treated as abstract if they have any abstract method or are marked as abstract with the `_ABSTRACT` class property (`true` by default).
 * Use `upload_def` function to upload class definition to the Project service. It does some basic checks.
 
+## Built-in base classes
+
+There is a set of built-in abstract base classes defined in `arcor2.object_types.abstract` - one of those has to be used as an ancestor (directly or indirectly) for any OT.
+
+### Generic
+
+The most generic base class (surprise!), which defines basic API (properties as `id` and `name` and methods as e.g. `cleanup`) that is common for all derived classes. Typically, it is used as a base for objects that have no counterpart in the workplace, like databases, cloud APIs, etc. An example could be [LogicActions](/robofit/arcor2/blob/master/src/python/arcor2/object_types/logic_actions.py) - OT providing logical actions (e.g. for comparing two values).
+
+TBD: DYNAMIC_PARAMS, CANCEL_MAPPING, settings, cleanup (when it is called)
+
+### GenericWithPose
+
+### CollisionObject
+
+### VirtualCollisionObject
+
+### Robot
+
+### MultiArmRobot
+
+### Camera
+
 ## Code Sharing
 
 It is always good to avoid code duplication! If there is a set of OTs that needs to share some code, there are basically two ways...
