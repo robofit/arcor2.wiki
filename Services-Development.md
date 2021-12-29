@@ -6,6 +6,67 @@ TBD: _data dir, debugging, arguments, etc.
 
 ### Protocol
 
+The protocol uses two basic patterns. RPCs and events. The basic structure of both is defined by the corresponding dataclasses: [Event](/robofit/arcor2/blob/6dab12458e1081407989f61b34da71b9840be12d/src/python/arcor2/data/events.py#L17) and [RPC](/robofit/arcor2/blob/6dab12458e1081407989f61b34da71b9840be12d/src/python/arcor2/data/rpc/common.py#L13) (respectively the nested `Request` and `Response` classes). Events are used by services to notify their clients about asynchronous events. The base class contains mainly event type `event`. Specific events are created by deriving from `Event` like this, where typically a specific `data` field is added:
 
+```python
+@dataclass
+class ProjectException(Event):
+    @dataclass
+    class Data(JsonSchemaMixin):
+        message: str
+        type: str
+        handled: bool = False
+
+    data: Data
+```
+
+Please notice the nested structure of dataclasses. The serialized data (`.to_json()`) will look like this:
+
+```json
+{"event": "ProjectException", "data": {"message": "Hola!", "type": "WhatEver", "handled": false}}
+```
+
+Optional fields as `change_type` and `parent_id` are used in specific cases - for instance when ARServer notifies clients that a new Action Point with a parent has been added - the `change_type` is set to `ADD` and `parent_id` to UID of the parent.
+
+An example of the definition of the specific RPC could be:
+
+```python
+class Version(RPC):
+    @dataclass
+    class Request(RPC.Request):
+        pass
+
+    @dataclass
+    class Response(RPC.Response):
+        @dataclass
+        class Data(JsonSchemaMixin):
+            version: str = ""
+
+        data: Optional[Data] = None
+```
+
+In this case, the request is empty - has no data. The response then contains the string `version`. The purpose of class `Version` is to encapsulate `Request` and `Response` and to define RPC's unique type. The communication is then as follows... The client sends:
+
+```json
+{"request": "Version", "id": 1234}
+```
+
+And server responds with:
+
+```json
+{"response": "Version", "id": 1234, "result": true, "data": {"version": "0.1.2"}}
+```
+
+However, the request might also fail (highly unlikely in this particular case) and in that case, the `data` part will be missing:
+
+```json
+{"response": "Version", "id": 1234, "result": false, "messages": ["Can't get version, sorry."]}
+```
+
+Very often, the pattern is that a client sends a request to a server (e.g. `AddActionPoint.Request`), the server responds (`AddActionPoint.Response`) and then broadcasts the event (`ActionPointChanged`) to all clients to notify them about the change that just happened. However, it is not guaranteed that notification will arrive after response to the request.
 
 ## Flask (REST) ones
+
+## Dataclasses
+
+All dataclasses are using `JsonSchemaMixin` from [dataclasses-jsonschema](/s-knibbs/dataclasses-jsonschema) library which gives them methods as `.to_json()` and `.from_json()` and also ability to generate json schema / OpenAPI. The library is highly useful, however, some magic tricks in the runtime were needed to make it suit `arcor2` needs. First of all, `from_json` and `to_json` are monkey patched to use `orjson` instead of standard `json` library. Then, `resolve_schema_refs` is patched in order to solve the issue with [arrays in OpenAPI](/s-knibbs/dataclasses-jsonschema/issues/126). There was also issue with lazy compilation of json schemas in asyncio applications (done by `fastjsonschema`) so it can be forced by calling `compile_json_schemas`. See [__init__.py](/robofit/arcor2/blob/master/src/python/arcor2/data/__init__.py) of `arcor2.data`. The last magic happens when ARServer is asked to generate OpenAPI (containing models for RPCs and events) - by default, the `dataclasses-jsonschema` library does not handle nested classes properly, so there is a [generate_openapi](/robofit/arcor2/blob/6dab12458e1081407989f61b34da71b9840be12d/src/python/arcor2_arserver/models.py#L39) function, that manipulates `__name__` attribute of nested classes to make it "fully qualified", e.g. `__name__` of `Data` (nested inside `Version.Response`) becomes `VersionResponseData` which is then used as a name for the model in the output OpenAPI.
