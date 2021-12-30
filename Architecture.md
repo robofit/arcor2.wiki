@@ -25,15 +25,13 @@ Project and Scene services are being developed by project partner ([Kinali](http
 
 ## Integration of Devices
 
-TODO: direct communication, OT+service, ROS example, custom scene service explained
-
 When integrating a new device (e.g. a robot), there are more ways how it could be done.
 
 ### Object Type Only
 
 The easiest way is to implement everything within an Object Type (OT). This is fully sufficient if the device already has some kind of API and all the necessary functionality. If you need some third-party dependency, this is still viable, however, you won't be able to use default docker images as the additional dependency won't be available there. You could still use services outside of docker, or build custom images with additional libraries. In cases where necessary dependency is a tiny library, it might make sense to simply copy its code to an Object Type or mixin. When OT connects to some hardware (e.g. opens a serial port), there is a drawback, that all the hardware has to be connected to the computer where Execution Service is running (or you need to do some fancy tunneling over the network).
 
-We adopted this approach for the ABB YuMi robot (see [arcor2_yumi](/robofit/arcor2/tree/master/src/python/arcor2_yumi). There is a simple native program within a robot (written in RAPID language), that opens a TCP port and listens for external commands in a custom protocol. The corresponding OT implements the protocol and connects to the robot's TCP port. Moreover, some commands are issued through the standard REST API of the robot. In this way, we relied on the robot's motion planning capabilities. Another approach (belonging to the next section) could be for instance to run a ROS container, control the robot using it. Then, OT would not communicate directly with the robot, but with the ROS container.
+We adopted this approach for the ABB YuMi robot (see [arcor2_yumi](/robofit/arcor2/tree/master/src/python/arcor2_yumi)). There is a simple native program within a robot (written in RAPID language), that opens a TCP port and listens for external commands in a custom protocol. The corresponding OT implements the protocol and connects to the robot's TCP port. Moreover, some commands are issued through the standard REST API of the robot. In this way, we relied on the robot's motion planning capabilities.  Another approach (belonging to the next section) could be for instance to run a ROS container and control the robot using it. Then, OT would not communicate directly with the robot, but with the ROS container.
 
 ### Object Type + Service
 
@@ -42,3 +40,5 @@ When there is a need to make something computationally expensive, connect a lot 
 For instance, for Dobot Magician/M1, we have developed a separate [service](/robofit/arcor2/tree/master/src/python/arcor2_dobot) and corresponding [OT](/robofit/arcor2/blob/master/src/python/arcor2_fit_demo/object_types/abstract_dobot.py). The same approach was chosen for Kinect Azure (which needs some special dependency), where we also developed [service](/robofit/arcor2/tree/master/src/python/arcor2_kinect_azure) and [OT](/robofit/arcor2/blob/master/src/python/arcor2_fit_demo/object_types/kinect_azure.py). Communication between services and OT could be for instance based on REST API, for which we have a handy client (`arcor2.rest`) supporting type annotations and dataclasses (based on `requests`), using WebSockets, plain TCP/UDP sockets, or whatever is available in the standard Python library.
 
 Please note that the services have to be started beforehand or somehow from the Object Type - ARCOR2 does not handle the life cycle of services. It only initializes / tears down Object Types.
+
+If the robot motion should be controlled by e.g. a ROS-based container, it would be necessary to develop a custom Scene Service (should be quite easy!), that will pass collision objects to the ROS container.
