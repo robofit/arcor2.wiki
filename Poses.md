@@ -1,1 +1,1 @@
-TODO: absolute vs. relative poses, how we handle them, helper functions, what is stored in scene/project
+TODO: absolute vs. relative poses, how we handle them, helper functions, what is stored in scene/project, poses are compliant with ROS convention
