@@ -54,7 +54,27 @@ MyObject.CancelDict[MyObject.count_to_infinity.__name__] = MyObject.stop_countin
 
 Please note: it does not matter if the interrupted method ends by returning something or by raising an exception (something based on `Arcor2Exception`).
 
-TBD: settings, cleanup (when it is called)
+Object Types can also define their settings - a set of parameters that are used to initialize the object when creating its instance.
+
+```python
+@dataclass
+class UrlSettings(Settings):
+
+    url: str = "http://"  # only basic types (str, int, float, bool) are supported at the moment
+
+class MyObject(Generic):
+
+    _ABSTRACT = False
+
+    def __init__(self, obj_id: str, name: str, settings: UrlSettings) -> None:
+        super(Generic, self).__init__(obj_id, name, settings)
+
+    @property
+    def settings(self) -> UrlSettings:  # type: ignore
+        return cast(UrlSettings, super(Generic, self).settings)
+```
+
+Finally, there is a `cleanup` method that is called before the system goes from the online state to offline. When overridden (default one does nothing), it may handle procedures that are required in order to take to object down (e.g. to shut down a robot).
 
 ### GenericWithPose
 
