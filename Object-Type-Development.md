@@ -84,7 +84,7 @@ This class extends `Generic` with `pose` property (position and orientation): th
 
 ### CollisionObject
 
-`CollisionObject` adds the ability to specify a collision model, which might be a primitive or a mesh. The primitive is not specified in the code: one has to create a collision model on the Project Service and then link it with the Object Type. Fortunately, there is a helper function to simplify this:
+Adds the ability to specify a collision model, which might be a primitive or a mesh. The primitive is not specified in the code: one has to create a collision model on the Project Service and then link it with the Object Type. Fortunately, there is a helper function to simplify this:
 
 ```python
 # my_collision_object.py
@@ -97,6 +97,10 @@ from arcor2.object_types.upload import upload_def
 
 upload_def(MyCollisionObject, Box("Box", 0.1, 0.1, 0.1))
 ```
+
+TODO: example with mesh
+
+#### Properties and methods
 
 ### VirtualCollisionObject
 
