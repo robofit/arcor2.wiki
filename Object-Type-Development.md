@@ -7,6 +7,9 @@ Object Type (OT) acts as a plugin into the system, that can be dynamically loade
 * OT class name must be in PascalCase.
 * OTs are treated as abstract if they have any abstract method or are marked as abstract with the `_ABSTRACT` class property (`True` by default).
 * Use `upload_def` function to upload class definition to the Project service. It does some basic checks.
+* OT should not print anything
+  * stdin/stdout is used for communication between Execution Service and the main script which runs as its subprocess.
+  * You may be interested in [Logging](#Logging).
 
 ## Built-in base classes
 
@@ -163,3 +166,5 @@ class MyCamera(DbConnectionMixin, Camera):  # my_camera.py
         self.report("capturing")
         ...
 ```
+
+## Logging
