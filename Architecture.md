@@ -42,3 +42,5 @@ For instance, for Dobot Magician/M1, we have developed a separate [service](/rob
 Please note that the services have to be started beforehand or somehow from the OT - ARCOR2 does not handle the life cycle of services. It only initializes / tears down OTs.
 
 If the robot motion should be controlled by e.g. a ROS-based container, it would be necessary to develop a custom Scene Service (should be quite easy!), that will pass collision objects to the ROS container.
+
+Please see also [Services Development](/robofit/arcor2/wiki/Services-Development) page.
