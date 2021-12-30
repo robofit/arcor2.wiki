@@ -5,7 +5,7 @@ Object Type (OT) acts as a plugin into the system, that can be dynamically loade
   * If anything special is required, it should be 'offloaded' into a separate service with which the OT will communicate e.g. using a REST API.
 * Each OT has to be derived from `Generic`, or something else that is derived from it.
 * OT class name must be in PascalCase.
-* OTs are treated as abstract if they have any abstract method or are marked as abstract with the `_ABSTRACT` class property (`true` by default).
+* OTs are treated as abstract if they have any abstract method or are marked as abstract with the `_ABSTRACT` class property (`True` by default).
 * Use `upload_def` function to upload class definition to the Project service. It does some basic checks.
 
 ## Built-in base classes
@@ -14,9 +14,47 @@ There is a set of built-in abstract base classes defined in `arcor2.object_types
 
 ### Generic
 
-The most generic base class (surprise!), which defines basic API (properties as `id` and `name` and methods as e.g. `cleanup`) that is common for all derived classes. Typically, it is used as a base for objects that have no counterpart in the workplace, like databases, cloud APIs, etc. An example could be [LogicActions](/robofit/arcor2/blob/master/src/python/arcor2/object_types/logic_actions.py) - OT providing logical actions (e.g. for comparing two values).
+The most generic base class (surprise!), which defines basic API (properties as `id` and `name` and methods as e.g. `cleanup`) that is common for all derived classes. Typically, it is used as a base for objects that have no counterpart in the workplace, like databases, cloud APIs, etc. An example could be [LogicActions](/robofit/arcor2/blob/master/src/python/arcor2/object_types/logic_actions.py) - OT providing logical actions (e.g. for comparing two values). Serves also as a base class for following, more specialized base classes.
 
-TBD: DYNAMIC_PARAMS, CANCEL_MAPPING, settings, cleanup (when it is called)
+The `DYNAMIC_PARAMS` class property is a dictionary, providing a mapping between parameter name and method name (plus so-called 'parent' parameters) which could be called in order to get possible values for the parameter. This is useful when parameter values can't be determined in advance and defined e.g. by enumeration. The code might look like this:
+
+```python
+class MyObject(Generic):
+
+    def param1_values() -> Set[str]:
+        ...  # there could be call to some API to determine the values
+
+    def param2_values(param1: str) -> Set[str]:  # param2 values are dependent on actual param1 value
+        ...
+
+    def my_action(param1: str, param2: str, *, an: Optional[str] = None) -> None:
+        ...
+
+
+MyObject.DYNAMIC_PARAMS["param1"] = DynamicParamTuple(MyObject.param1_values.__name__, set())
+MyObject.DYNAMIC_PARAMS["param2"] = DynamicParamTuple(MyObject.param2_values.__name__, set(["param1"]))
+```
+
+Please note that dynamic parameters could be only strings.
+
+Another important and possibly useful property is `CANCEL_MAPPING`, providing a mapping between long-running action and the corresponding method that interrupts that action. This could be used e.g. to stop some procedure if the user is not interested in its outcome anymore. Example:
+
+```python
+class MyObject(Generic):
+
+    def stop_counting() -> None:  # method that doesn't require any parameter
+        ...
+
+    def count_to_infinity(*, an: Optional[str] = None) -> None:  # arbitrary action
+        ...
+
+
+MyObject.CancelDict[MyObject.count_to_infinity.__name__] = MyObject.stop_counting.__name__
+```
+
+Please note: it does not matter if the interrupted method ends by returning something or by raising an exception (something based on `Arcor2Exception`).
+
+TBD: settings, cleanup (when it is called)
 
 ### GenericWithPose
 
