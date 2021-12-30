@@ -22,3 +22,7 @@ within the AR environment or provided in a standalone file. When generating logi
 - [Calibration Service](/robofit/arcor2/tree/master/src/python/arcor2_calibration) provides a method to perform camera pose estimation based on ArUco marker detection and a method to adjust the pose of the robot using an RGBD camera.
 
 Project and Scene services are being developed by project partner ([Kinali](https://www.kinali.cz/en/)). This repository contains [mocks](https://github.com/robofit/arcor2/tree/master/src/python/arcor2_mocks) of these services that may be used for testing purposes.
+
+## Integration of Devices
+
+TODO: direct communication, OT+service, ROS example, custom scene service explained
