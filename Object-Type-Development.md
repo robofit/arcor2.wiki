@@ -95,7 +95,7 @@ class MyCollisionObject(CollisionObject)
 from arcor2.data.object_type import Box
 from arcor2.object_types.upload import upload_def
 
-upload_def(MyCollisionObject, Box("Box", 0.1, 0.1, 0.1))
+upload_def(MyCollisionObject, Box("Box", 0.1, 0.1, 0.1))  # adds Object Type and primitive model and links them together on the Project Service
 ```
 
 TODO: example with mesh
