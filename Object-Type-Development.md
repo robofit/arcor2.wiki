@@ -16,6 +16,8 @@ There is a set of built-in abstract base classes defined in `arcor2.object_types
 
 The most generic base class (surprise!), which defines basic API (properties as `id` and `name` and methods as e.g. `cleanup`) that is common for all derived classes. Typically, it is used as a base for objects that have no counterpart in the workplace, like databases, cloud APIs, etc. An example could be [LogicActions](/robofit/arcor2/blob/master/src/python/arcor2/object_types/logic_actions.py) - OT providing logical actions (e.g. for comparing two values). Serves also as a base class for following, more specialized base classes.
 
+#### Properties and methods
+
 The `DYNAMIC_PARAMS` class property is a dictionary, providing a mapping between parameter name and method name (plus so-called 'parent' parameters) which could be called in order to get possible values for the parameter. This is useful when parameter values can't be determined in advance and defined e.g. by enumeration. The code might look like this:
 
 ```python
@@ -78,7 +80,23 @@ Finally, there is a `cleanup` method that is called before the system goes from 
 
 ### GenericWithPose
 
+This class extends `Generic` with `pose` property (position and orientation): there are setter and getter for it, which makes developers able to override them and therefore add custom handling of the change of object's pose (used in `CollisionObject`, see below). There is also the action `update_pose`, which allows updating the object's pose during runtime, in the main script (e.g. based on detection).
+
 ### CollisionObject
+
+`CollisionObject` adds the ability to specify a collision model, which might be a primitive or a mesh. The primitive is not specified in the code: one has to create a collision model on the Project Service and then link it with the Object Type. Fortunately, there is a helper function to simplify this:
+
+```python
+# my_collision_object.py
+class MyCollisionObject(CollisionObject)
+    ...
+
+# upload_my_objects.py
+from arcor2.data.object_type import Box
+from arcor2.object_types.upload import upload_def
+
+upload_def(MyCollisionObject, Box("Box", 0.1, 0.1, 0.1))
+```
 
 ### VirtualCollisionObject
 
