@@ -133,7 +133,9 @@ Extends `CollisionObject`, but is intended only for "dumb" collision objects, wi
 
 Based on `GenericWithPose`, adds robot-related API. There are some abstract methods, that have to be implemented for each robot. Then, there is a set of methods containing only `raise Arcor2NotImplemented("Robot does not support xyz.")` - during runtime, ARServer checks for `Arcor2NotImplemented` and enables or disables those features for user interfaces accordingly. There is also possibility to add a link to the URDF package (class property `urdf_package`) - works in a similar way as adding a mesh (the file to upload must be a zip file with URDF description and meshes).
 
-In order to prevent multiple attempts to move the robot at the same time, any method that controls the robot movement should acquire `_move_lock` mutex:
+#### Properties and methods
+
+In order to prevent multiple attempts to move the robot at the same time (and also to be able to test whether there is a motion in progress), any method that controls the robot movement should acquire `_move_lock` mutex:
 
 ```python
 class MyRobot(Robot):
@@ -142,10 +144,16 @@ class MyRobot(Robot):
         with self._move_lock:
             rest.call(...) 
 ```
+Then there is a property `move_in_progress` which returns `True` if there is any motion in progress (if the mutex is not free). There is also the possibility to check whether the movement is possible - `check_if_ready_to_move` raises an exception if the robot is already moving, or if it is in a hand teaching mode (if the mode is supported).
 
-###MultiArmRobot
+
+### MultiArmRobot
+
+Extends `Robot` in order to support multiple arms per robot (e.g. ABB YuMi). All relevant methods have additional and optional parameter `arm_id` (has to be optional in order to maintain compatibility with the base class, see [Liskov substitution principle](https://en.wikipedia.org/wiki/Liskov_substitution_principle)) - it is the responsibility of the concrete implementation to check whether the `arm_id` is set. Hand teaching mode can be set for each arm independently. The `_move_lock` is shared for all arms (however that does not prevent the possibility for an action that moves more than one arm at once).
 
 ### Camera
+
+The `Camera` class extends `CollisionObject` and adds RGB(D) camera-relevant API. There are (so far) two methods - one for getting a color image and one for getting a depth image. The principle is the same as with `Robot` - ARServer checks whether a method (feature) is implemented and enables or disables related functionality accordingly. At least one of the methods should be implemented.
 
 ## Code Sharing
 
