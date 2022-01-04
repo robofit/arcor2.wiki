@@ -26,7 +26,6 @@ This guide is mainly for maintainers of the repository and documents procedures 
     6. Notice there are two files for each package, .whl and .tar.gz, both of them needs to be uploaded, so you could use an asterisk to upload both at once, e.g. `twine upload --repository testpypi arcor2_execution-0.19.3*` will upload both arcor2_execution-0.19.3-py38-none-any.whl and arcor2_execution-0.19.3.tar.gz files
     7. To upload the packages, you need credentials for robo_fit
     8. WARNING - once you upload a package with certain version to the pypi, it could not be updated anymore and you will have to release a new version, so make double sure you upload the correct package 
-4. Update the "Releases" section in the main README
 
 ## After Release
 
