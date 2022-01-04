@@ -101,15 +101,49 @@ from arcor2.object_types.upload import upload_def
 upload_def(MyCollisionObject, Box("Box", 0.1, 0.1, 0.1))  # adds Object Type and primitive model and links them together on the Project Service
 ```
 
-TODO: example with mesh
+With a mesh, it is slightly more difficult:
+
+```python
+# my_mesh_object.py
+class MyMeshObject(CollisionObject)
+    mesh_filename = "my_mesh_object.dae"  # should be snake_case form of the class name
+
+# upload_my_objects.py
+from arcor2.data.object_type import Mesh
+from arcor2.object_types.upload import upload_def
+
+upload_def(
+        MyMeshObject,
+        Mesh(MyMeshObject.__name__, MyMeshObject.mesh_filename),
+        file_to_upload="complete path to the mesh",
+    )
+```
+
+During class initialization, its associated collision model is sent to the Scene Service.
 
 #### Properties and methods
 
+The class overrides `pose` setter in order to be able to update pose of the collision model on the Scene Service. Moreover, it adds `enabled` property, which allows to temporarily disable (remove it from the Scene Service) the collision model by setting it to `False`. The property has also an action wrapper `set_enabled` so there is possibility to enable/disable collision model within the program.
+
 ### VirtualCollisionObject
+
+Extends `CollisionObject`, but is intended only for "dumb" collision objects, without any functionality. Should be used only with primitive collision models.
 
 ### Robot
 
-### MultiArmRobot
+Based on `GenericWithPose`, adds robot-related API. There are some abstract methods, that have to be implemented for each robot. Then, there is a set of methods containing only `raise Arcor2NotImplemented("Robot does not support xyz.")` - during runtime, ARServer checks for `Arcor2NotImplemented` and enables or disables those features for user interfaces accordingly. There is also possibility to add a link to the URDF package (class property `urdf_package`) - works in a similar way as adding a mesh (the file to upload must be a zip file with URDF description and meshes).
+
+In order to prevent multiple attempts to move the robot at the same time, any method that controls the robot movement should acquire `_move_lock` mutex:
+
+```python
+class MyRobot(Robot):
+
+    def move_action(*, an: Optional[str] = None) -> None:
+        with self._move_lock:
+            rest.call(...) 
+```
+
+###MultiArmRobot
 
 ### Camera
 
