@@ -155,6 +155,44 @@ Extends `Robot` in order to support multiple arms per robot (e.g. ABB YuMi). All
 
 The `Camera` class extends `CollisionObject` and adds RGB(D) camera-relevant API. There are (so far) two methods - one for getting a color image and one for getting a depth image. The principle is the same as with `Robot` - ARServer checks whether a method (feature) is implemented and enables or disables related functionality accordingly. At least one of the methods should be implemented.
 
+## Actions
+
+If the object's method should be used as an action, it has to follow certain conventions and rules:
+
+- There should be a keyword-only parameter `an` (action name), which is then used to uniquely identify action when called from the Main Script.
+- The action should use only supported parameter types, which are at the moment: primitive ones (`int`, `float`, `bool`, `str`), `Pose`, enum (based on `StrEnum` or `IntEnum`), or `ProjectRobotJoints` (but please use rather `Pose` where possible).
+  - In the future, the support for parameter types will be handled by dynamically loaded plugins.
+  - There is also some support for `Image`, but not well tested.
+- Method must have `__action__` property, which is instance of `ActionMetadata`.
+- Method must have docstring defined.
+- All parameters (including return values) must be type annotated.
+
+Other important points:
+
+- Action parameters might or might not have a default value.
+- Ranges for `int` or `float` can be defined using assertions.
+
+See an example:
+
+```python
+class MyRobot(Robot):
+
+    def take_over_the_world(violently: bool, message: str, delay: int = 0, *, an: Optional[str] = None) -> bool:
+        """Initiates the enslavement of humanity.
+
+        :param violently: How it should be done.
+        :param message: What should be people told.
+        :param delay: How long to wait before starting to ex...
+        :return: Success.
+        """
+
+        assert 0 <= delay <= 100
+
+    take_over_the_world.__action__ = ActionMetadata()  # type: ignore
+```
+
+Please note: action can be called within another action, then just do not forget to mark the top-level action as composite one (`ActionMetadata(composite=True)`).
+
 ## Code Sharing
 
 It is always good to avoid code duplication! If there is a set of OTs that needs to share some code, there are basically two ways...
@@ -208,10 +246,6 @@ class MyCamera(DbConnectionMixin, Camera):  # my_camera.py
         self.report("capturing")
         ...
 ```
-
-## Actions
-
-TODO
 
 ## Logging
 
