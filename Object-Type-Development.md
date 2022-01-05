@@ -191,7 +191,7 @@ class MyRobot(Robot):
     take_over_the_world.__action__ = ActionMetadata()  # type: ignore
 ```
 
-Please note: action can be called within another action, then just do not forget to mark the top-level action as composite one (`ActionMetadata(composite=True)`).
+_Please note:_ actions can be nested (action can be called within another action), then just do not forget to mark the top-level action as composite one with `ActionMetadata(composite=True)`.
 
 ## Code Sharing
 
