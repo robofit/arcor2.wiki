@@ -96,7 +96,55 @@ Very often, the pattern is that a client sends a request to a server (e.g. `AddA
 
 ## Flask (REST) ones
 
-The services are taking advantage of the Flask framework and several other libraries, which make us able to define models as dataclasses and OpenAPI of the services within the code (as a docstring).
+The services are taking advantage of the Flask framework and several other libraries, which make us able to define models as dataclasses and to specify OpenAPI of the services within the code (as a docstring) in a quite comfortable way. There exist some helper functions within the module [arcor2.flask](/robofit/arcor2/blob/master/src/python/arcor2/flask.py). The really minimal example of such service, defining its own dataclass that is used in some API could be:
+
+```python
+@dataclass  # should be placed in the _data package
+class MyData(JsonSchemaMixin):
+    int_property: int
+    str_property: str
+
+
+app = create_app(__name__)
+
+@app.route("/test", methods=["GET"])
+def get_my_data() -> RespT:
+    """Test path.
+    ---
+    get:
+      summary: Call without parameters.
+      responses:
+        200:
+          description: Ok
+          content:
+                application/json:
+                  schema:
+                    $ref: MyData
+    """
+    return MyData(1, "whatever").to_json(), 200
+
+
+def main() -> None:
+
+    parser = argparse.ArgumentParser(description="MyService")
+    parser.add_argument("-s", "--swagger", action="store_true", default=False)
+
+    args = parser.parse_args()
+
+    run_app(
+        app,
+        "MyService",
+        "0.1.0",  # service version
+        "0.6.0",  # API version
+        1234,  # port
+        [MyData],
+        print_spec=args.swagger,
+    )
+```
+
+Such service will run on port 1234 and will have the SwaggerUI available. If necessary, a YAML file with its OpenAPI could be printed out when started with the `--swagger` argument.
+
+_Please note_: for each service, there should be a check for validity of its OpenAPI (it is quite easy to make a typo in docstring!) and an integration test validating API functionality (making real calls, to make sure that it really works as intended).
 
 ## Dataclasses
 
