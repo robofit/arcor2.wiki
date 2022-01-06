@@ -16,8 +16,8 @@ The roles of other services are:
 - Project Service provides persistent storage for workplace-relevant data: scenes, projects, Object Types, models, etc.
 - Scene Service, used e.g. in cases where underlying implementation is based on ROS, is responsible for the management
 of collision objects.
-- The [Build Service](/robofit/arcor2/tree/master/src/python/arcor2_build) creates for a given project a self-contained executable package. The logic could be defined
-within the AR environment or provided in a standalone file. When generating logic from its JSON representation, it is first assembled in a form of AST and then compiled into Python code. Moreover, a set of supplementary classes e.g. simplifying work with Action Points are generated.
+- The [Build Service](/robofit/arcor2/tree/master/src/python/arcor2_build) creates for a given project a self-contained executable package. The logic could be defined within the AR environment or provided in a standalone file. When generating logic from its JSON representation, it is first assembled in a form of AST and then compiled into Python code. Moreover, a set of supplementary classes e.g. simplifying work with Action Points are generated.
+  - The package is self-contained only to a certain extent: it contains scene and project JSONs, Main Script, all necessary Object Types, and associated collision models. However, meshes (e.g. `dae` or `stl` files) are not included at the moment (can be downloaded by the Scene Service from Project Service if needed).
 - [Execution Service](/robofit/arcor2/tree/master/src/python/arcor2_execution) manages execution packages created by the Build Service. The most important functionality is running the package when the service streams events regarding execution state (e.g. which action with what parameters is being executed) to ARServer. The execution can also be paused or resumed when needed.
 - [Calibration Service](/robofit/arcor2/tree/master/src/python/arcor2_calibration) provides a method to perform camera pose estimation based on ArUco marker detection and a method to adjust the pose of the robot using an RGBD camera.
 
