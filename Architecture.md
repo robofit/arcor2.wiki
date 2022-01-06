@@ -39,8 +39,8 @@ When there is a need to make something computationally expensive, connect a lot 
 
 For instance, for Dobot Magician/M1, we have developed a separate [service](/robofit/arcor2/tree/master/src/python/arcor2_dobot) and corresponding [OT](/robofit/arcor2/blob/master/src/python/arcor2_fit_demo/object_types/abstract_dobot.py). The same approach was chosen for Kinect Azure (which needs some special dependency), where we also developed [service](/robofit/arcor2/tree/master/src/python/arcor2_kinect_azure) and [OT](/robofit/arcor2/blob/master/src/python/arcor2_fit_demo/object_types/kinect_azure.py). Communication between services and OT could be for instance based on REST API, for which we have a [handy client](/robofit/arcor2/blob/master/src/python/arcor2/rest.py) supporting type annotations and dataclasses (based on `requests`), using WebSockets, plain TCP/UDP sockets, or whatever is available in the standard Python library.
 
-Please note that the services have to be started beforehand or somehow from the OT - ARCOR2 does not handle the life cycle of services. It only initializes / tears down OTs.
+_Please note_:
 
-If the robot motion should be controlled by e.g. a ROS-based container, it would be necessary to develop a custom Scene Service (should be quite easy!), that will pass collision objects to the ROS container.
-
-Please see also [Services Development](/robofit/arcor2/wiki/Services-Development) page.
+* A service might or might not be dependent on the `arcor2` ecosystem. In order to get familiar with how services within the ecosystem are created, please see [Services Development](/robofit/arcor2/wiki/Services-Development).
+* If the robot motion should be controlled by e.g. a ROS-based container, it would be necessary to develop a custom Scene Service (should be quite easy!), that will pass collision objects to the ROS container.
+* Services have to be started beforehand or somehow from the OT - ARCOR2 does not handle the life cycle of services. It only initializes / tears down OTs.
