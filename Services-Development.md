@@ -1,4 +1,14 @@
-This page gives some basic information for developers intending to fix, improve or extend services. There are basically two types of services. Those providing WebSockets interface ([ARServer](/robofit/arcor2/tree/master/src/python/arcor2_arserver), [Execution](/robofit/arcor2/tree/master/src/python/arcor2_execution), [Logger](/robofit/arcor2/tree/master/src/python/arcor2_logger)) are based on `asyncio` and uses [websockets](/aaugustin/websockets) library along with a custom protocol featuring RPCs and events. Other services are Flask-based and provides REST API ([Build](/robofit/arcor2/tree/master/src/python/arcor2_build), [Calibration](/robofit/arcor2/tree/master/src/python/arcor2_calibration), [Dobot](/robofit/arcor2/tree/master/src/python/arcor2_dobot), [Execution REST Proxy](/robofit/arcor2/tree/master/src/python/arcor2_execution_rest_proxy), [Kinect Azure](/robofit/arcor2/tree/master/src/python/arcor2_kinect_azure)).
+This page gives some basic information for developers intending to fix, improve, extend or create completely new services (while taking advantage of existing stuff).
+
+Within the `arcor2` ecosystem, there exist basically two types of services:
+* Those providing WebSockets interface ([ARServer](/robofit/arcor2/tree/master/src/python/arcor2_arserver), [Execution](/robofit/arcor2/tree/master/src/python/arcor2_execution), [Logger](/robofit/arcor2/tree/master/src/python/arcor2_logger)) are based on `asyncio` and uses [websockets](/aaugustin/websockets) library along with a custom protocol featuring RPCs and events.
+* Other services are Flask-based and provide REST API ([Build](/robofit/arcor2/tree/master/src/python/arcor2_build), [Calibration](/robofit/arcor2/tree/master/src/python/arcor2_calibration), [Dobot](/robofit/arcor2/tree/master/src/python/arcor2_dobot), [Execution REST Proxy](/robofit/arcor2/tree/master/src/python/arcor2_execution_rest_proxy), [Kinect Azure](/robofit/arcor2/tree/master/src/python/arcor2_kinect_azure)).
+
+## Common Conventions
+
+For each service, there usually exist two Python packages:
+* `arcor2_whatever_service` - the main one, defining necessary libraries, executable scripts, etc.
+* `arcor2_whatever_service_data` - defines stuff that can be imported from other packages without making them dependent on the service, typically its API (at least necessary dataclasses, ideally client).
 
 TBD: _data dir, debugging, arguments, etc.
 
