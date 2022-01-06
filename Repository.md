@@ -18,7 +18,7 @@ The root of the repository contains:
 * `pants.toml` - Pants configuration, defines e.g. version of Pants, version of Python (we use the same version for all packages) - currently Python 3.8, etc.
 * ...some other common stuff
 
-_Please note:_ we use [LFS](https://git-lfs.github.com/) to store some big files (e.g. meshes), so our might need to run `git lfs checkout`.
+_Please note:_ we use [LFS](https://git-lfs.github.com/) to store some big files (e.g. meshes), so you might need to run `git lfs checkout`.
 
 ## Packages
 
@@ -29,6 +29,15 @@ Individual packages are directories in `src/python`. By convention, the package 
 * `py.typed` - because all the code has type annotations and therefore packages are marked as [PEP 561](https://www.python.org/dev/peps/pep-0561/) compatible.
 * `README.md` - basic information about the package and its usage (e.g. description of environment variables), the format is not strictly given.
 * `VERSION` - containing [SemVer](https://semver.org/) string defining package version.
+
+The minimal content of the top-level `__init__.py` should be:
+
+```python
+from arcor2 import package_version
+
+def version() -> str:
+    return package_version(__name__)
+```
 
 When using Pants, there is no manually created `setup.py` file. Each package contains a `BUILD` file, defining some basic metadata about the package, that will be used when generating distributions (either `whl` or `tar.gz` files). The main `BUILD` file of the package is highly simplified by `arcor2_python_distribution` macro and might look like this:
 
