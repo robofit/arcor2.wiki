@@ -1,4 +1,4 @@
-This page gives some basic information for developers intending to fix, improve, extend or create completely new services (while taking advantage of existing stuff).
+This page gives some basic information for developers intending to fix, improve, extend existing services or create completely new ones, while taking advantage of the existing stuff. However, a service might be certainly also completely independent of the `arcor2` ecosystem, developed in a different repository, in a different language, whatever, and just integrated into it with the help of the appropriate Object Type.
 
 Within the `arcor2` ecosystem, there exist basically two types of services:
 * Those providing WebSockets interface ([ARServer](/robofit/arcor2/tree/master/src/python/arcor2_arserver), [Execution](/robofit/arcor2/tree/master/src/python/arcor2_execution), [Logger](/robofit/arcor2/tree/master/src/python/arcor2_logger)) are based on `asyncio` and uses [websockets](/aaugustin/websockets) library along with a custom protocol featuring RPCs and events.
