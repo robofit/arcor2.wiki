@@ -8,11 +8,30 @@ Within the `arcor2` ecosystem, there exist basically two types of services:
 
 For each service, there usually exist two Python packages:
 * `arcor2_whatever_service` - the main one, defining necessary libraries, executable scripts, etc.
-* `arcor2_whatever_service_data` - defines stuff that can be imported from other packages without making them dependent on the service, typically its API (at least necessary dataclasses, ideally client).
+* `arcor2_whatever_service_data` - defines stuff that can be imported from other packages without making them dependent on the service, typically its API (at least necessary dataclasses, ideally client). Should have minimal dependencies.
 
-TBD: _data dir, debugging, arguments, etc.
+Take [arcor2_calibration](/robofit/arcor2/tree/master/src/python/arcor2_calibration) and [arcor2_calibration_data](/robofit/arcor2/tree/master/src/python/arcor2_calibration_data) as an example.
+
+If the service (executable script) can take any parameters, it should be possible to specify them using command line arguments (handy during development), or environment variables (handy for Docker images). For more complex configuration, we suggest the YAML format.
 
 ## Websocket-based
+
+In order to simplify the implementation of these services, there is the `server` coroutine (defined in the [ws_server](/robofit/arcor2/blob/master/src/python/arcor2/ws_server.py) module). It helps with the handling of the protocol described below. The (simplified) minimal example of the server able to handle one RPC might look like this:
+
+```python
+
+async def my_rpc_cb(req: MyRpc.Request, ui: WsClient) -> None:
+    ...
+    return None  # in fact, a MyRpc.Response with default values will be sent
+
+await websockets.server.serve(
+        functools.partial(ws_server.server, rpc_dict={MyRpc.__name__: (MyRpc, my_rpc_cb)}),
+        "0.0.0.0",
+        1234,
+    )
+```
+
+Internally, the `server` coroutine creates a task for each RPC call and handles all possible errors.
 
 ### Protocol
 
@@ -76,6 +95,8 @@ However, the request might also fail (highly unlikely in this particular case) a
 Very often, the pattern is that a client sends a request to a server (e.g. `AddActionPoint.Request`), the server responds (`AddActionPoint.Response`) and then broadcasts the event (`ActionPointChanged`) to all clients to notify them about the change that just happened. However, it is not guaranteed that notification will arrive after response to the request.
 
 ## Flask (REST) ones
+
+The services are taking advantage of the Flask framework and several other libraries, which make us able to define models as dataclasses and OpenAPI of the services within the code (as a docstring).
 
 ## Dataclasses
 
