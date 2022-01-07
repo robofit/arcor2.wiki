@@ -43,6 +43,12 @@ if (__name__ == '__main__'):
 ```
 Under normal circumstances, the script is executed by the Execution Service as its subprocess. However, it is also possible to run it manually for e.g. debugging purposes - it is just an ordinary Python script. The only specific thing is, that it prints out execution-related data in JSON format and it reads and checks `stdin` for a few specific commands.
 
+The script takes following arguments:
+* `-p`/`--start-paused` - to start in paused state.
+  * Execution pauses before the first action in the logic flow.
+* `-b`/`--breakpoints` - string containing comma-separated IDs of Action Points serving as breakpoints.
+  * The execution will be paused before any action that is using such action point as a parameter (e.g. pose or joints belonging to such AP).
+
 ## Resources Class
 
 The purpose of the class (living in [arcor2_runtime](/robofit/arcor2/tree/master/src/python/arcor2_runtime)) is to hide as much of the underlying complexity in order to make the script simple and clear. Most of its job happens in its `__init__`, where these steps are done:
@@ -53,7 +59,7 @@ The purpose of the class (living in [arcor2_runtime](/robofit/arcor2/tree/master
 * Read all collision models from `models/`.
 * For each Object Type used in the scene:
   * Import its module and get the class definition from it.
-  * Apply the `@action` decorator to all actions.
+  * Apply the `@action` decorator to all actions (see [Communication with Execution Service](/robofit/arcor2/wiki/Main-Script#communication-with-execution-service)).
   * Apply the mapping between object-related actions IDs and names (stored in a 'private' attribute).
 * If the script is given any breakpoints (which are Action Point IDs), check that IDs exist.
 * Monkey-patch Action Point positions and all defined joints with their respective (parent) Action Point ID.
@@ -67,8 +73,10 @@ The purpose of the class (living in [arcor2_runtime](/robofit/arcor2/tree/master
   * As there might happen multiple exceptions, the message in `ResourcesException` combines them together, and the list of all underlying exceptions is available in the `exceptions` property.
 * Start the scene (call to the Scene service).
 
+## Communication with Execution Service
+
+TODO: @action decorator
+
 ## Manually Written Script
 
 TODO: disable mapping
-
-## Communication with Execution Service
