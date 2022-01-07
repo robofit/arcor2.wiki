@@ -104,9 +104,7 @@ _Please note_: ## the `@action` decorator is applied during runtime, so develope
 
 ## Manually Written Script
 
-TODO: disable mapping
-
-There are basically two ways, how to create a script manually (if you don't want to define actions or logic flow within the project): with or without the `Resources` class. We mainly suggest using the `Resources` class, but, anyway, this is the example of the minimal script without it:
+There are basically two ways, how to create a script manually (if you don't want to define actions or logic flow within the project, the project with `has_logic=False`): with or without the `Resources` class. We mainly suggest using the `Resources` class, but, anyway, this is the example of the minimal script without it:
 
 ```python
 from arcor2.action import patch_object_actions
@@ -155,4 +153,8 @@ if __name__ == "__main__":
         print_exception(e)
 ```
 
-_Please note_: the `apply_action_mapping=False` is necessary if the project does not define actions.
+_Please note_:
+* The `apply_action_mapping=False` parameter is necessary if the project does not define actions.
+* When building a project without logic (`has_logic=False`)...
+  * If there are no project sources associated with the project on the Project Service, a template for the `script.py` is generated - you may edit it and put it on the Project Service.
+  * If there are project sources, the file is bundled into the package as `script.py` - there are no checks that it is consistent with the scene, project, Object Types...
