@@ -100,7 +100,7 @@ The Execution Service runs the script as its subprocess. There are several mecha
   * 's' - step to the next action (enter paused state before the action).
 * The Execution Service sends `SIGINT` (the equivalent of a user pressing Ctrl+c) when stopping the script.
 
-_Please note_: ## the `@action` decorator is applied during runtime, so developers of e.g. Object Types do not need to deal with it in any way.
+_Please note_: the `@action` decorator is applied during runtime, so developers of e.g. Object Types do not need to deal with it in any way.
 
 ## Manually Written Script
 
