@@ -45,6 +45,30 @@ Under normal circumstances, the script is executed by the Execution Service as i
 
 ## Resources Class
 
+The purpose of the class (living in [arcor2_runtime](/robofit/arcor2/tree/master/src/python/arcor2_runtime)) is to hide as much of the underlying complexity in order to make the script simple and clear. Most of its job happens in its `__init__`, where these steps are done:
+
+* Read `scene.json` and `project.json`
+  * Those are then available as properties - instances of `CachedScene` and `CachedProject` with a lot of useful methods, by the way.
+* Transform all relative poses into global ones.
+* Read all collision models from `models/`.
+* For each Object Type used in the scene:
+  * Import its module and get the class definition from it.
+  * Apply the `@action` decorator to all actions.
+  * Apply the mapping between object-related actions IDs and names (stored in a 'private' attribute).
+* If the script is given any breakpoints (which are Action Point IDs), check that IDs exist.
+* Monkey-patch Action Point positions and all defined joints with their respective (parent) Action Point ID.
+  * This is necessary for breakpoints to work.
+* Send (print) `PackageInfo` event (contains package ID and name, scene, project, and all collision models).
+* Stop the scene (call to the Scene Service, it then forgets any previous 'setup' calls), in order to prepare a clean environment.
+* For each Action Object:
+  * Prepare its `Settings` (read parameters from the scene, apply project overrides).
+* In parallel: create instances of all Action Objects.
+* If any exception happens during initialization, tear down all successfully initiated objects (call their `cleanup` method) and raise `ResourcesException`.
+  * As there might happen multiple exceptions, the message in `ResourcesException` combines them together, and the list of all underlying exceptions is available in the `exceptions` property.
+* Start the scene (call to the Scene service).
+
 ## Manually Written Script
+
+TODO: disable mapping
 
 ## Communication with Execution Service
