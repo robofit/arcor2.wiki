@@ -17,7 +17,8 @@ _Please note:_ a directory without `package.json` (with the defined content) or 
 Those are directories and files generated or bundled during the build process.
 
 * `action_points.py` - generated file with helper classes for simplified access to poses and joints defined by Action Points.
-* `data` - directory containing `scene.json` and `project.json` files.
-* `object_types` - the directory contains all Object Types that are needed (referenced in the scene, directly or indirectly), there is one file per Object Type, which's filename is a snake-case form of the Object Type class name.
+* `data/` - contains `scene.json` and `project.json` files.
+  * `models/` - there is a JSON file corresponding to each Object Type with the associated collision model.
+* `object_types/` - contains all Object Types that are needed (referenced in the scene, directly or indirectly), there is one file per Object Type, which's filename is a snake-case form of the Object Type class name.
 
 _Please note:_ once a package is executed and fails, there appears a text-based traceback file providing details on the exception that happened.
