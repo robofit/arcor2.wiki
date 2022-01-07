@@ -69,13 +69,40 @@ The purpose of the class (living in [arcor2_runtime](/robofit/arcor2/tree/master
 * For each Action Object:
   * Prepare its `Settings` (read parameters from the scene, apply project overrides).
 * In parallel: create instances of all Action Objects.
+  * Object instances are then available in the `objects` property, which is a dictionary providing a mapping between the scene object id and its instance.
 * If any exception happens during initialization, tear down all successfully initiated objects (call their `cleanup` method) and raise `ResourcesException`.
   * As there might happen multiple exceptions, the message in `ResourcesException` combines them together, and the list of all underlying exceptions is available in the `exceptions` property.
 * Start the scene (call to the Scene service).
 
+Moreover, some stuff happens when entering the context manager:
+* If the `ARCOR2_STREAMING_PERIOD` environment variable has a positive value, two threads are started for any robot in the scene: one for publishing end-effector poses and one for joint values.
+
+And the other when leaving it:
+* Threads for publishing poses/joints are stopped.
+* `ProjectException` is printed out if an unexpected exception happened.
+* Scene is stopped (call to Scene Service).
+* Objects are torn down (`cleanup` of all objects called in parallel).
+
 ## Communication with Execution Service
 
-TODO: @action decorator
+The Execution Service runs the script as its subprocess. There are several mechanisms used for mutual communication:
+
+* When starting the script, the service might use script arguments e.g. to pass a list of breakpoints.
+* When the script is running, it prints certain events:
+  * `PackageInfo` - handled by the `Resources` class, printed out once during a startup.
+  * `PackageState` - handled by `@action`, printed out when execution status of the package is changed (e.g. send status 'running' when the package is resumed).
+  * `ActionStateBefore` - handled by `@action`, printed out before executing an action (contains its ID and parameters).
+  * `ActionStateAfter` - handled by `@action`, printed out after execution of an action (contains its ID and result - returned value).
+* If the scene contains any robot, events containing end-effector poses (`RobotEef`) and robot joints (`RobotJoints`) are printed out in parallel periodically.
+* The script reads `stdin` and waits for a few simple commands in form of a single character:
+  * 'p' - pause execution.
+  * 'r' - resume execution.
+  * 's' - step to the next action (enter paused state before the action).
+* The Execution Service sends `SIGINT` (the equivalent of a user pressing Ctrl+c) when stopping the script.
+
+## @action
+
+The decorator is applied during runtime, so developers of e.g. Object Types do not need to deal with it. However, its functionality is quite crucial, therefore it is described here.
 
 ## Manually Written Script
 
