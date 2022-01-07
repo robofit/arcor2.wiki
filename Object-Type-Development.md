@@ -247,6 +247,8 @@ class MyCamera(DbConnectionMixin, Camera):  # my_camera.py
         ...
 ```
 
+_Please note:_ Imports from parent OT or from mixin must be relative, otherwise it won't work within the ARServer or Execution.
+
 ## Logging
 
 When OT needs to log something (for instance debugging information), it should not be done by printing out something. For that purposes, there is `LoggingMixin` and respective service, see [arcor2_logger](/robofit/arcor2/tree/master/src/python/arcor2_logger), where README also provides a code example. The mixin adds methods as `info` and `error` that send messages through WebSockets to the Logger Service, which prints them out.
