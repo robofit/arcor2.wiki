@@ -100,10 +100,59 @@ The Execution Service runs the script as its subprocess. There are several mecha
   * 's' - step to the next action (enter paused state before the action).
 * The Execution Service sends `SIGINT` (the equivalent of a user pressing Ctrl+c) when stopping the script.
 
-## @action
-
-The decorator is applied during runtime, so developers of e.g. Object Types do not need to deal with it. However, its functionality is quite crucial, therefore it is described here.
+_Please note_: ## the `@action` decorator is applied during runtime, so developers of e.g. Object Types do not need to deal with it in any way.
 
 ## Manually Written Script
 
 TODO: disable mapping
+
+There are basically two ways, how to create a script manually (if you don't want to define actions or logic flow within the project): with or without the `Resources` class. We mainly suggest using the `Resources` class, but, anyway, this is the example of the minimal script without it:
+
+```python
+from arcor2.action import patch_object_actions
+from arcor2.clients import scene_service
+from arcor2.data.common import Pose, uid
+from object_types.my_robot import MyRobot, MyRobotSettings
+
+
+def main() -> None:
+
+    my_robot = MyRobot(uid("rbt"), "Whatever", Pose(), MyRobotSettings("http://127.0.0.1:13000"))
+  
+    # this adds @action decorator, it has to be called exactly once for each type!
+    patch_object_actions(MyRobot)
+
+    scene_service.stop()
+    scene_service.upsert_collision(Box("box_id", 0.1, 0.1, 0.1), Pose())
+    scene_service.start()
+
+    my_robot.move(Pose(), safe=False)
+
+    scene_service.stop()
+
+
+if __name__ == "__main__":
+    main()
+```
+
+With the `Resources` class:
+
+```python
+# imports omitted
+
+def main(res: Resources) -> None:
+
+    my_robot = res.objects["obj_id"]
+
+    my_robot.move(Pose(), safe=False)
+
+
+if __name__ == "__main__":
+    try:
+        with Resources(apply_action_mapping=False) as res:
+            main(res)
+    except Exception as e:
+        print_exception(e)
+```
+
+_Please note_: the `apply_action_mapping=False` is necessary if the project does not define actions.
