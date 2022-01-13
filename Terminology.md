@@ -23,6 +23,14 @@ like functionality.
 
 A set of Action Points, may contain logic definition (program flow). The project is associated with a scene.
 
+### With Logic
+
+A project that has a `has_logic` flag set, contains actions and logic (defining order of actions and conditions).
+
+### Without Logic
+
+A project where `has_logic==False`, defines only Action Points, and the logic is written manually and uploaded to the Project Service as **Project Sources**.
+
 
 ## Execution Package
 
