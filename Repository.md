@@ -10,12 +10,12 @@ The root of the repository contains:
   * `generate_constraints.sh` - after updating `requirements.txt`, don't forget to run this, which updates `constraints.txt`.
   * `install_kinect_prerequisites.sh` - installs Kinect Azure SDK (system dependency, works on Ubuntu 18.04) which is needed by `pyk4a`.
   * `nuke-cache.sh` - Pants cache can get really huge and this will clear it.
-  * `setup-venv.sh` - creates a virtualenv based on `requirements.txt` - a programmer might then use it in a terminal (run `source build-support/.venv/bin/activate`), or in e.g. PyCharm in order to get all imports available (set `build-support/.venv/bin/python3.8` as a project interpreter).
+  * `setup-venv.sh` - creates a virtualenv based on `requirements.txt` - a programmer might then use it in a terminal (run `source build-support/.venv/bin/activate`), or in e.g. PyCharm in order to get all imports available (set `build-support/.venv/bin/python3.9` as a project interpreter).
 * `docker` - Docker files and scripts used to build our images - mainly used by maintainers, but any developer might want to build their own local version of a service. See [README](/robofit/arcor2/blob/master/docker/README.md) or Docker-related part of the [Releasing](/robofit/arcor2/wiki/Releasing#release-itself) page.
 * `pants-plugins` - our custom plugins for Pants, which simplify our `BUILD` files.
 * `src/python` - contains individual Python packages.
 * `pants` - Pants script, with minimal dependencies. When invoked, it initializes the environment on its own.
-* `pants.toml` - Pants configuration, defines e.g. version of Pants, version of Python (we use the same version for all packages) - currently Python 3.8, etc.
+* `pants.toml` - Pants configuration, defines e.g. version of Pants, version of Python (we use the same version for all packages) - currently Python 3.9, etc.
 * ...some other common stuff
 
 _Please note:_ we use [LFS](https://git-lfs.github.com/) to store some big files (e.g. meshes), so you might need to run `git lfs checkout`.
