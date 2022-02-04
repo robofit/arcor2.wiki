@@ -17,7 +17,7 @@ This guide is mainly for maintainers of the repository and documents procedures 
     5. Using the command `sudo sh build.sh` without any parameters will print a help
     6. To upload a docker image use `docker image push SERVICE_NAME:SERVICE_VERSION` (e.g. docker image push arcor2/arcor2_arserver:0.19.0) or use a docker/upload.sh script (you need to edit it and keep there only service you want to upload - corresponding tag will be automatically loaded from VERSION file)
     7. To be able to upload a image to dockerhub, you need to be loged in using `docker login` 
-3. Create python packages and upload them to git
+3. Create python packages and upload them to pypi.
     1. To create one package, use `./pants package src/python/SERVICE_NAME:SERVICE_NAME_dist` (replace SERVICE_NAME with actual name of the service, e.g. ./pants package src/python/arcor2_mocks:arcor2_mocks_dist)
     2. To create all packages at once, use `./pants filter --target-type=python_distribution :: | xargs ./pants package`
     3. All packages will be created inside *dist* folder
