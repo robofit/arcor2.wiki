@@ -8,24 +8,21 @@ This guide is mainly for maintainers of the repository and documents procedures 
 
 ## Release Itself
 
-1. Create a github release for each released package with a name PACKAGE_NAME/VERSION (e.g. arcor2_execution/0.19.3)
-2. Build docker packages using the script docker/build.sh and upload them to the dockerhub
-    1. Firstly, a base image needs to be build using `sudo sh build.sh BASE_IMAGE_NAME` (needs to be done only when some major changes happens, e.g. python or pants version is changed) 
-    2. Secondly, any other docker image could be build, using `sudo sh build.sh BASE_IMAGE_NAME SERVICE_NAME_1 SERVICE_NAME_2 SERVICE_NAME_N` (notice that BASE_IMAGE_NAME needs to be the same for both commands)
-    3. The current list of available services is: arserver build execution execution-proxy kinect-azure mocks devel dobot calibration upload-fit-demo upload-kinali upload-builtin 
-    4. All images will be build with the tag corresponding with the version of the package 
-    5. Using the command `sudo sh build.sh` without any parameters will print a help
-    6. To upload a docker image use `docker image push SERVICE_NAME:SERVICE_VERSION` (e.g. docker image push arcor2/arcor2_arserver:0.19.0) or use a docker/upload.sh script (you need to edit it and keep there only service you want to upload - corresponding tag will be automatically loaded from VERSION file)
-    7. To be able to upload a image to dockerhub, you need to be loged in using `docker login` 
-3. Create python packages and upload them to pypi.
-    1. To create one package, use `./pants package src/python/SERVICE_NAME:SERVICE_NAME_dist` (replace SERVICE_NAME with actual name of the service, e.g. ./pants package src/python/arcor2_mocks:arcor2_mocks_dist)
-    2. To create all packages at once, use `./pants filter --target-type=python_distribution :: | xargs ./pants package`
-    3. All packages will be created inside *dist* folder
-    4. To upload package to the test server (for verification), use `twine upload --repository testpypi PACKAGE_NAME` 
-    5. To upload package to the pypi server (for distribution), use `twine upload --repository pypi PACKAGE_NAME` 
-    6. Notice there are two files for each package, .whl and .tar.gz, both of them needs to be uploaded, so you could use an asterisk to upload both at once, e.g. `twine upload --repository testpypi arcor2_execution-0.19.3*` will upload both arcor2_execution-0.19.3-py38-none-any.whl and arcor2_execution-0.19.3.tar.gz files
-    7. To upload the packages, you need credentials for robo_fit
-    8. WARNING - once you upload a package with certain version to the pypi, it could not be updated anymore and you will have to release a new version, so make double sure you upload the correct package 
+1. Build and test docker images.
+    1. The image tag is specified in `src/docker/service_name/BUILD` file - keep that in sync with the Python package version.
+    2. Build images using `./pants package src/docker/service_name/Dockerfile`.
+    3. Test them locally (there are no automated tests for Docker images so far).
+2. Generate Python packages, push them to Test PyPI, and try to install them in a clean virtual environment.
+    1. Generate Python packages (`.whl`, `.tar.gz`) using `./pants package src/python/SERVICE_NAME:SERVICE_NAME_dist` (for a specific one) or `./pants filter --target-type=python_distribution :: | xargs ./pants package` (all). The packages are created in the `dist` folder.
+    2. To upload a package to the test server (for verification), use `twine upload --repository testpypi PACKAGE_NAME-version*` (e.g. `arcor2_execution-0.19.3*` which will upload both `arcor2_execution-0.19.3-py38-none-any.whl` and `arcor2_execution-0.19.3.tar.gz` files).
+    3. Create a new virtual environment (`python3.9 -m venv release_test_venv`), activate it (`source release_test_venv/bin/activate`) and try to install released Python package from Test PyPI (`pip install --index-url https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ your-package`).
+3. Create a GitHub release for each released package with the tag and the name PACKAGE_NAME/VERSION (e.g. arcor2_execution/0.19.3).
+    1. Attach previously generated packages as assets.
+4. Publish Docker images using `./pants publish src/docker/service_name/Dockerfile` (to be able to upload an image to docker hub, you need to be logged in using `docker login`).
+5. Upload previously created Python packages to PyPI.
+    1. Using `twine upload --repository pypi PACKAGE_NAME`.
+    2. To upload the packages, you need credentials for robo_fit.
+    3. WARNING - once you upload a package with a certain version to the PyPI, it could not be updated anymore and you will have to release a new version, so make double sure you upload the correct package 
 
 ## After Release
 
