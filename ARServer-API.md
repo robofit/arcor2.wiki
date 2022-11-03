@@ -39,3 +39,11 @@ If any UI/user makes a change to any element of the scene or project (using an R
 - All UIs receive the event: `ActionPointChanged(type=UPDATE_BASE, data=BareActionPoint(id='uuid', name='ap', position=Position()))`.
 - ...the position (or whatever else on the locked AP and/or its children) can be updated multiple times.
 - Once done, the AP should be unlocked with `WriteUnlockRequest`, and again, all UIs will be notified.
+
+## Working with objects
+
+- UI should use `GetObjectTypes` to get information about objects.
+- For each Object Type, it is possible to get the list of its actions with `GetActions`.
+- For getting info about robots, there is `GetRobotMeta`.
+- To get robot joints or pose, there are `GetEndEffectorPose` and `GetRobotJoints`. Those should be used, when the information is needed just once. To get continuous updates, UI might call `RegisterForRobotEvent`.
+
