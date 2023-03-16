@@ -7,7 +7,7 @@
 - Before committing please run (all of those will run on CI but are much faster on localhost):
   - `./pants fmt ::` to automatically format the code according to our rules.
   - `./pants lint ::` to perform style checks (black, flake8, isort, docformatter)
-  - `./pants typecheck ::` to run mypy.
+  - `./pants check ::` to run mypy.
   - `./pants test ::` to run tests (this may take a quite long time).
 
 Any contribution is welcome!
