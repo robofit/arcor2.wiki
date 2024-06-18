@@ -28,7 +28,7 @@ def main(res: Resources) -> None:
     # the main loop
     while True:
         # actions defined within the project
-        # 'an' corresponds to the action name defined in the project and therefore can be mapped to its ID
+        # 'an' corresponds to the action name defined in the project and, therefore, can be mapped to its ID
         time_actions.sleep(1.0, an='my_sleep')
 
 
@@ -41,13 +41,13 @@ if (__name__ == '__main__'):
         # ...just in case that there is some unhandled exception
         print_exception(e)
 ```
-Under normal circumstances, the script is executed by the Execution Service as its subprocess. However, it is also possible to run it manually for e.g. debugging purposes - it is just an ordinary Python script. The only specific thing is, that it prints out execution-related data in JSON format and it reads and checks `stdin` for a few specific commands.
+Under normal circumstances, the script is executed by the Execution Service as its subprocess. However, it is also possible to run it manually for e.g. debugging purposes - it is just an ordinary Python script. The only specific thing is that it prints out execution-related data in JSON format, and it reads and checks `stdin` for a few specific commands.
 
-The script takes following arguments:
-* `-p`/`--start-paused` - to start in paused state.
+The script takes the following arguments:
+* `-p`/`--start-paused` - to start in a paused state.
   * Execution pauses before the first action in the logic flow.
 * `-b`/`--breakpoints` - string containing comma-separated IDs of Action Points serving as breakpoints.
-  * The execution will be paused before any action that is using such action point as a parameter (e.g. pose or joints belonging to such AP).
+  * The execution will be paused before any action that uses such action point as a parameter (e.g., pose or joints belonging to such AP).
 
 ## Resources Class
 
@@ -71,7 +71,7 @@ The purpose of the class (living in [arcor2_runtime](/robofit/arcor2/tree/master
 * In parallel: create instances of all Action Objects.
   * Object instances are then available in the `objects` property, which is a dictionary providing a mapping between the scene object id and its instance.
 * If any exception happens during initialization, tear down all successfully initiated objects (call their `cleanup` method) and raise `ResourcesException`.
-  * As there might happen multiple exceptions, the message in `ResourcesException` combines them together, and the list of all underlying exceptions is available in the `exceptions` property.
+  * As multiple exceptions might happen, the message in `ResourcesException` combines them together, and the list of all underlying exceptions is available in the `exceptions` property.
 * Start the scene (call to the Scene service).
 
 Moreover, some stuff happens when entering the context manager:
@@ -79,7 +79,7 @@ Moreover, some stuff happens when entering the context manager:
 
 And the other when leaving it:
 * Threads for publishing poses/joints are stopped.
-* `ProjectException` is printed out if an unexpected exception happened.
+* `ProjectException` is printed out if an unexpected exception happens.
 * Scene is stopped (call to Scene Service).
 * Objects are torn down (`cleanup` of all objects called in parallel).
 
@@ -87,24 +87,24 @@ And the other when leaving it:
 
 The Execution Service runs the script as its subprocess. There are several mechanisms used for mutual communication:
 
-* When starting the script, the service might use script arguments e.g. to pass a list of breakpoints.
+* When starting the script, the service might use script arguments, e.g., to pass a list of breakpoints.
 * When the script is running, it prints certain events:
   * `PackageInfo` - handled by the `Resources` class, printed out once during a startup.
   * `PackageState` - handled by `@action`, printed out when execution status of the package is changed (e.g. send status 'running' when the package is resumed).
-  * `ActionStateBefore` - handled by `@action`, printed out before executing an action (contains its ID and parameters).
-  * `ActionStateAfter` - handled by `@action`, printed out after execution of an action (contains its ID and result - returned value).
+  * `ActionStateBefore` - handled by `@action`, printed out before executing an action (contains its ID, parameters, and optionally thread ID).
+  * `ActionStateAfter` - handled by `@action`, printed out after execution of an action (contains its ID and result - returned value) - only used when actions are defined in the project (i.e. not for manually written script).
 * If the scene contains any robot, events containing end-effector poses (`RobotEef`) and robot joints (`RobotJoints`) are printed out in parallel periodically.
-* The script reads `stdin` and waits for a few simple commands in form of a single character:
+* The script reads `stdin` and waits for a few simple commands in the form of a single character:
   * 'p' - pause execution.
   * 'r' - resume execution.
   * 's' - step to the next action (enter paused state before the action).
 * The Execution Service sends `SIGINT` (the equivalent of a user pressing Ctrl+c) when stopping the script.
 
-_Please note_: the `@action` decorator is applied during runtime, so developers of e.g. Object Types do not need to deal with it in any way.
+_Please note_: the `@action` decorator is applied during runtime, so developers of, e.g., Object Types do not need to deal with it in any way.
 
 ## Manually Written Script
 
-There are basically two ways, how to create a script manually (if you don't want to define actions or logic flow within the project, the project with `has_logic=False`): with or without the `Resources` class. We mainly suggest using the `Resources` class, but, anyway, this is the example of the minimal script without it:
+There are basically two ways how to create a script manually (if you don't want to define actions or logic flow within the project, the project with `has_logic=False`): with or without the `Resources` class. We mainly suggest using the `Resources` class, but, anyway, this is the example of the minimal script without it:
 
 ```python
 from arcor2.action import patch_object_actions
@@ -152,6 +152,8 @@ if __name__ == "__main__":
     except Exception as e:
         print_exception(e)
 ```
+
+Unlike the source generated from the project, a manually written script can run actions in different threads. When the script gets paused, actions on all threads are stopped (some may be stopped after their execution, some before their execution). When there is a breakpoint, the thread where the respective action is running stops its execution before the action. Execution Proxy aggregates `ActionStateBefore` messages for individual threads and then reports current action point IDs (for all threads).
 
 _Please note_:
 * The `apply_action_mapping=False` parameter is necessary if the project does not define actions.
