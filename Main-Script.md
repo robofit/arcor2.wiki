@@ -153,7 +153,7 @@ if __name__ == "__main__":
         print_exception(e)
 ```
 
-Unlike the source generated from the project, a manually written script can run actions in different threads. When the script gets paused, actions on all threads are stopped (some may be stopped after their execution, some before their execution). When there is a breakpoint, the thread where the respective action is running stops its execution before the action. Execution Proxy aggregates `ActionStateBefore` messages for individual threads and then reports current action point IDs (for all threads).
+Unlike the source generated from the project, a manually written script can run actions in different threads. When the script gets paused, actions on all threads are stopped (some may be stopped after their execution, some before their execution). When there is a breakpoint, the thread where the respective action is running stops its execution before the action. Execution Proxy aggregates `ActionStateBefore` messages for individual threads and then reports current action point IDs (for all threads). When using threads, it is highly recommended to initialize them with `daemon=True`; otherwise, there might be problems with stopping the script - when there is a "hanging" thread, the script must be killed.
 
 _Please note_:
 * The `apply_action_mapping=False` parameter is necessary if the project does not define actions.
