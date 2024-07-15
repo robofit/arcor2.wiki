@@ -107,7 +107,7 @@ _Please note_: the `@action` decorator is applied during runtime, so developers 
 There are basically two ways how to create a script manually (if you don't want to define actions or logic flow within the project, the project with `has_logic=False`): with or without the `Resources` class. We mainly suggest using the `Resources` class, but, anyway, this is the example of the minimal script without it:
 
 ```python
-from arcor2.action import patch_object_actions
+from arcor2.action import patch_object_actions, print_event
 from arcor2.clients import scene_service
 from arcor2.data.common import Pose, uid
 from object_types.my_robot import MyRobot, MyRobotSettings
@@ -123,6 +123,9 @@ def main() -> None:
     scene_service.stop()
     scene_service.upsert_collision(Box("box_id", 0.1, 0.1, 0.1), Pose())
     scene_service.start()
+
+    # inform the Execution service that the package is fully initialized
+    print_event(PackageInfo(PackageInfo.Data(package_id, package_name, scene, project)))
 
     my_robot.move(Pose(), safe=False)
 
